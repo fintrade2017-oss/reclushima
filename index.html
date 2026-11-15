@@ -1,0 +1,2116 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SHIMA Special Investments · Portal de Empleo — Construcción e Ingeniería</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        navy: {
+                            800: '#0f172a',
+                            900: '#0b1120',
+                            950: '#050814'
+                        },
+                        gold: {
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #0f172a; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #475569; }
+        /* SHIMA watermark — logo sutil en segundo plano */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image: url('images/reclu.png');
+            background-size: contain;
+            background-position: center;
+            background-repeat: no-repeat;
+            opacity: 0.50;
+            z-index: 0;
+            pointer-events: none;
+        }
+        header, main, footer, #drawer-modal { position: relative; z-index: 1; }
+        /* Bilingual display rules */
+        body.lang-es .es-text.inline { display: inline; }
+        body.lang-es .en-text.inline { display: none; }
+        body.lang-en .es-text.inline { display: none; }
+        body.lang-en .en-text.inline { display: inline; }
+        /* === STAFF ACCESS CONTROL === */
+        /* Hide management buttons AND confidential data (annual budget / total vacancies) by default (public portal is VIEW-ONLY) */
+        .staff-only { display: none !important; }
+        /* Show management buttons only after staff authentication */
+        body.staff-auth .staff-only { display: flex !important; }
+        body.staff-auth .staff-only-inline { display: inline-flex !important; }
+        /* Staff login button styling */
+        #staff-login-btn {
+            background: rgba(30, 30, 30, 0.6);
+            border: 1px solid rgba(100, 100, 100, 0.3);
+            color: #666;
+            font-size: 10px;
+            padding: 4px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            letter-spacing: 1px;
+        }
+        #staff-login-btn:hover {
+            color: #D4AF37;
+            border-color: rgba(212, 175, 55, 0.4);
+        }
+        body.staff-auth #staff-login-btn {
+            background: rgba(212, 175, 55, 0.15);
+            border-color: rgba(212, 175, 55, 0.4);
+            color: #D4AF37;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-full flex flex-col lang-es">
+
+    <!-- Header Navigation -->
+    <header class="bg-navy-900 border-b border-slate-800 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-xl bg-slate-950 border-2 border-gold-500/40 flex items-center justify-center shadow-lg shadow-gold-500/20 overflow-hidden">
+                        <img src="images/logoshima.png" onerror="this.onerror=null;this.src='images/LOGOSHIMA.PNG';" alt="SHIMA Special Investments" class="w-full h-full object-cover">
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold tracking-tight text-white flex items-center gap-2">
+                            SHIMA <span class="text-gold-500 font-light">SPECIAL INVESTMENTS</span>
+                        </h1>
+                        <p class="text-xs text-slate-400" id="ui-subtitle">Plataforma de Reclutamiento · Construcción e Ingeniería </p>
+                    </div>
+                </div>
+
+                <!-- Controls & Stats -->
+                <div class="flex items-center gap-3">
+                    <!-- New Vacancy Button (STAFF ONLY — hidden by default) -->
+                    <button onclick="openCreateModal()" class="staff-only flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white text-xs font-bold tracking-wider uppercase rounded-lg shadow-lg shadow-emerald-500/20 transition-all">
+                        <i class="fa-solid fa-plus"></i>
+                        <span class="es-text inline">Nueva Vacante</span><span class="en-text inline">New Vacancy</span>
+                    </button>
+
+                    <!-- Sync Cloud Button (STAFF ONLY — hidden by default) -->
+                    <button onclick="exportToCloud()" class="staff-only flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white text-xs font-bold tracking-wider uppercase rounded-lg shadow-lg shadow-blue-500/20 transition-all" title="Sync vacancies.json to GitHub">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                        <span class="es-text inline">Sync GitHub</span><span class="en-text inline">Sync GitHub</span>
+                    </button>
+
+                    <!-- Language Switcher -->
+                    <div class="bg-slate-800 p-1 rounded-lg border border-slate-700 flex items-center">
+                        <button id="btn-lang-es" onclick="setLanguage('es')" class="px-3 py-1.5 text-xs font-medium rounded-md transition-all bg-gold-500 text-slate-950 font-semibold shadow">
+                            ES
+                        </button>
+                        <button id="btn-lang-en" onclick="setLanguage('en')" class="px-3 py-1.5 text-xs font-medium rounded-md transition-all text-slate-400 hover:text-white">
+                            EN
+                        </button>
+                    </div>
+
+                    <!-- Quick Total Count -->
+                    <div class="hidden sm:flex items-center gap-2 bg-slate-900/80 px-4 py-2 rounded-lg border border-slate-800">
+                        <span class="text-xs text-slate-400" id="ui-stat-roles">Total Perfiles:</span>
+                        <span class="text-sm font-bold text-gold-400" id="ui-roles-count">19</span>
+                    </div>
+
+                    <!-- Staff Login Button (discreet — always visible) -->
+                    <button id="staff-login-btn" onclick="staffLogin()" title="Acceso personal SHIMA">
+                        <i class="fa-solid fa-lock"></i> Staff
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col gap-8">
+        
+        <!-- Search & Filter Bar -->
+        <div class="bg-navy-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-6">
+            <div class="flex flex-col md:flex-row gap-4 justify-between items-stretch md:items-center">
+                <!-- Search Input -->
+                <div class="relative flex-1">
+                    <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                    <input type="text" id="search-input" oninput="renderRoles()" placeholder="Buscar por rol, ubicación, palabras clave..." class="w-full pl-11 pr-4 py-3 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 placeholder-slate-500 focus:outline-none focus:border-gold-500 text-sm transition-all">
+                </div>
+                
+                <!-- Currency / Budget Summary — CONFIDENCIAL: solo visible con sesión staff activa (.staff-only) -->
+                <div class="staff-only flex items-center justify-between sm:justify-end gap-6 bg-slate-950 px-5 py-3 rounded-xl border border-slate-800/80">
+                    <div>
+                        <span class="block text-[10px] text-slate-400 uppercase tracking-wider font-medium" id="ui-budget-label">Presupuesto Anual Base</span>
+                        <span class="text-base font-bold text-emerald-400" id="ui-total-budget">—</span>
+                    </div>
+                    <div class="h-8 w-px bg-slate-800"></div>
+                    <div>
+                        <span class="block text-[10px] text-slate-400 uppercase tracking-wider font-medium" id="ui-positions-label">Vacantes Totales</span>
+                        <span class="text-base font-bold text-gold-400" id="ui-total-vacancies">—</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Department Category Pills -->
+            <div class="flex items-center gap-2 overflow-x-auto pb-1 custom-scrollbar" id="department-filters">
+                <!-- Filter buttons dynamically inserted -->
+            </div>
+        </div>
+
+        <!-- Role Grid -->
+        <div id="roles-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Role Cards Inserted Dynamically -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="hidden text-center py-16 bg-navy-900 rounded-2xl border border-slate-800">
+            <i class="fa-solid fa-folder-open text-4xl text-slate-600 mb-4"></i>
+            <h3 class="text-lg font-semibold text-slate-300" id="ui-empty-title">No se encontraron resultados</h3>
+            <p class="text-sm text-slate-500 mt-1" id="ui-empty-desc">Intenta ajustar los criterios de búsqueda o de departamento.</p>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-navy-900 border-t border-slate-800 py-6 mt-12 text-center text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+                <img src="images/reclu.png" onerror="this.onerror=null;this.src='images/LOGOSHIMA.PNG';" alt="SHIMA" class="w-6 h-6 rounded-md object-cover">
+                <span class="font-serif text-white tracking-wide">SHIMA Special Investments · Construcción e Ingeniería </span>
+            </div>
+            <p id="ui-footer">© 2026 SHIMA Special Investments · Sistema de Integración Directa con LinkedIn, eFinancialCareers e Indeed</p>
+        </div>
+    </footer>
+
+    <!-- Slide-over Drawer Modal for Role Details & Integration -->
+    <div id="drawer-modal" class="fixed inset-0 z-50 overflow-hidden hidden" aria-labelledby="slide-over-title" role="dialog" aria-modal="true">
+        <div class="absolute inset-0 bg-slate-950/80 backdrop-blur-sm transition-opacity" onclick="closeDrawer()"></div>
+
+        <div class="fixed inset-y-0 right-0 pl-10 max-w-full flex">
+            <div class="w-screen max-w-3xl bg-navy-900 border-l border-slate-800 shadow-2xl flex flex-col">
+                
+                <!-- Drawer Header -->
+                <div class="px-6 py-5 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+                    <div class="flex items-center gap-4">
+                        <img src="images/reclu.png" onerror="this.onerror=null;this.src='images/LOGOSHIMA.PNG';" alt="SHIMA" class="w-9 h-9 rounded-lg object-cover border border-gold-500/30">
+                        <div>
+                            <span id="drawer-code" class="text-xs font-mono px-2 py-0.5 rounded bg-gold-500/10 text-gold-400 border border-gold-500/20 font-semibold">
+                                ROL-01
+                            </span>
+                            <h2 id="drawer-title" class="text-xl font-bold text-white mt-1">Head of Sales & Capital Introduction</h2>
+                            <p class="text-[10px] text-slate-500 mt-0.5"><span class="es-text inline">Contrata: SHIMA Special Investments</span><span class="en-text inline">Hiring: SHIMA Special Investments</span></p>
+                        </div>
+                    </div>
+                    <button onclick="closeDrawer()" class="p-2 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition">
+                        <i class="fa-solid fa-xmark text-xl"></i>
+                    </button>
+                </div>
+
+                <!-- Tabs Header -->
+                <div class="flex border-b border-slate-800 bg-navy-900 px-6 gap-6">
+                    <button id="tab-btn-overview" onclick="switchTab('overview')" class="py-3 text-sm font-medium border-b-2 border-gold-500 text-gold-400 transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-file-lines"></i> <span id="ui-tab-overview">Detalles del Rol</span>
+                    </button>
+                    <button id="tab-btn-export" onclick="switchTab('export')" class="py-3 text-sm font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-code"></i> <span id="ui-tab-export">Copiar (Markdown / HTML)</span>
+                    </button>
+                    <button id="tab-btn-integrate" onclick="switchTab('integrate')" class="py-3 text-sm font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-share-nodes"></i> <span id="ui-tab-integrate">Publicar / Integración API</span>
+                    </button>
+                </div>
+
+                <!-- Drawer Body Scrollable -->
+                <div class="flex-1 overflow-y-auto p-6 space-y-6 custom-scrollbar bg-slate-950/40">
+                    
+                    <!-- TAB 1: OVERVIEW -->
+                    <div id="tab-content-overview" class="space-y-6">
+                        <!-- Key Metadata Grid -->
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 bg-navy-900 p-4 rounded-xl border border-slate-800 text-xs">
+                            <div>
+                                <span class="text-slate-500 block" id="ui-lbl-dept">Departamento</span>
+                                <span id="drawer-dept" class="font-semibold text-slate-200">Comercial</span>
+                            </div>
+                            <div>
+                                <span class="text-slate-500 block" id="ui-lbl-contract">Contrato</span>
+                                <span id="drawer-contract" class="font-semibold text-slate-200">In-house</span>
+                            </div>
+                            <div>
+                                <span class="text-slate-500 block" id="ui-lbl-salary">Salario Anual</span>
+                                <span id="drawer-salary" class="font-semibold text-emerald-400">$300.000 USD</span>
+                            </div>
+                            <div>
+                                <span class="text-slate-500 block" id="ui-lbl-vacancies">Vacantes</span>
+                                <span id="drawer-vacancies" class="font-semibold text-gold-400">1 Posición</span>
+                            </div>
+                        </div>
+
+                        <!-- Purpose -->
+                        <div class="space-y-2">
+                            <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+                                <i class="fa-solid fa-bullseye text-gold-500"></i> <span id="ui-lbl-purpose">Propósito del Rol</span>
+                            </h3>
+                            <p id="drawer-purpose" class="text-sm text-slate-300 bg-navy-900 p-4 rounded-xl border border-slate-800 leading-relaxed"></p>
+                        </div>
+
+                        <!-- Responsibilities -->
+                        <div class="space-y-2">
+                            <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+                                <i class="fa-solid fa-list-check text-gold-500"></i> <span id="ui-lbl-resp">Responsabilidades Principales</span>
+                            </h3>
+                            <ul id="drawer-responsibilities" class="space-y-2 text-sm text-slate-300"></ul>
+                        </div>
+
+                        <!-- Requirements -->
+                        <div class="space-y-2">
+                            <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+                                <i class="fa-solid fa-graduation-cap text-gold-500"></i> <span id="ui-lbl-req">Requisitos del Candidato</span>
+                            </h3>
+                            <ul id="drawer-requirements" class="space-y-2 text-sm text-slate-300"></ul>
+                        </div>
+                    </div>
+
+                    <!-- TAB 2: EXPORT (MARKDOWN & HTML) -->
+                    <div id="tab-content-export" class="hidden space-y-6">
+                        <div class="flex items-center justify-between">
+                            <label class="text-xs font-medium text-slate-400 uppercase tracking-wider" id="ui-format-label">Formato de Salida</label>
+                            <div class="flex gap-2">
+                                <button onclick="setExportFormat('markdown')" id="btn-fmt-md" class="px-3 py-1 text-xs rounded-lg border bg-gold-500 text-slate-950 font-bold border-gold-400">Markdown</button>
+                                <button onclick="setExportFormat('html')" id="btn-fmt-html" class="px-3 py-1 text-xs rounded-lg border bg-slate-900 text-slate-300 border-slate-700">HTML Web</button>
+                            </div>
+                        </div>
+
+                        <div class="relative">
+                            <textarea id="export-textarea" readonly class="w-full h-96 bg-navy-900 border border-slate-800 rounded-xl p-4 font-mono text-xs text-slate-300 focus:outline-none custom-scrollbar leading-relaxed"></textarea>
+                            <button onclick="copyToClipboard('export-textarea')" class="absolute top-3 right-3 bg-gold-500 hover:bg-gold-600 text-slate-950 font-bold px-3 py-1.5 rounded-lg text-xs flex items-center gap-1.5 shadow transition">
+                                <i class="fa-solid fa-copy"></i> <span id="ui-btn-copy-code">Copiar Código</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- TAB 3: INTEGRATIONS -->
+                    <div id="tab-content-integrate" class="hidden space-y-6">
+                        
+                        <!-- One-Click Job Board Share Links -->
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-sm font-semibold text-slate-300" id="ui-direct-publish-title">Publicación Directa en Portales</h3>
+                                <span class="text-[10px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full font-mono flex items-center gap-1">
+                                    <i class="fa-solid fa-circle text-[6px]"></i> <span class="es-text inline">3 endpoints verificados</span><span class="en-text inline">3 verified endpoints</span>
+                                </span>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <!-- LinkedIn -->
+                                <button onclick="publishToPortal('linkedin')" class="flex flex-col items-center justify-center gap-1 p-3 bg-blue-900/30 border border-blue-700/50 hover:bg-blue-900/60 rounded-xl text-blue-300 text-xs font-semibold transition">
+                                    <i class="fa-brands fa-linkedin text-lg"></i> 
+                                    <span>LinkedIn Talent</span>
+                                    <span class="text-[9px] text-blue-400/70 font-mono">linkedin.com/jobs/new</span>
+                                </button>
+                                <!-- eFinancialCareers -->
+                                <button onclick="publishToPortal('efinancial')" class="flex flex-col items-center justify-center gap-1 p-3 bg-cyan-900/30 border border-cyan-700/50 hover:bg-cyan-900/60 rounded-xl text-cyan-300 text-xs font-semibold transition">
+                                    <i class="fa-solid fa-chart-line text-lg"></i> 
+                                    <span>eFinancialCareers</span>
+                                    <span class="text-[9px] text-cyan-400/70 font-mono">recruiter.efinancialcareers</span>
+                                </button>
+                                <!-- Indeed -->
+                                <button onclick="publishToPortal('indeed')" class="flex flex-col items-center justify-center gap-1 p-3 bg-indigo-900/30 border border-indigo-700/50 hover:bg-indigo-900/60 rounded-xl text-indigo-300 text-xs font-semibold transition">
+                                    <i class="fa-solid fa-globe text-lg"></i> 
+                                    <span>Indeed Enterprise</span>
+                                    <span class="text-[9px] text-indigo-400/70 font-mono">employers.indeed.com/hire</span>
+                                </button>
+                            </div>
+                            <p class="text-[10px] text-slate-500 leading-relaxed">
+                                <span class="es-text inline">Cada botón abre el portal del reclutador en una nueva pestaña con los datos del rol pre-cargados en el clipboard (JSON payload) para pegar directamente en el formulario del portal. SHIMA Special Investments debe estar registrada como empresa empleadora en cada portal antes de la primera publicación.</span>
+                                <span class="en-text inline">Each button opens the recruiter portal in a new tab with role data pre-loaded in clipboard (JSON payload) for direct paste into the portal form. SHIMA Special Investments must be registered as an employer company on each portal before first posting.</span>
+                            </p>
+                        </div>
+
+                        <!-- API Documentation Reference -->
+                        <div class="space-y-2 pt-4 border-t border-slate-800">
+                            <h4 class="text-xs font-semibold text-slate-300 uppercase tracking-wider"><span class="es-text inline">Documentación API Oficial</span><span class="en-text inline">Official API Documentation</span></h4>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[10px]">
+                                <a href="https://learn.microsoft.com/en-us/linkedin/marketing/integrations/jobs" target="_blank" rel="noopener" class="flex items-center gap-2 p-2 bg-slate-900/60 border border-slate-700/60 hover:border-blue-500/50 rounded-lg text-slate-300 hover:text-blue-300 transition">
+                                    <i class="fa-solid fa-up-right-from-square text-blue-400"></i>
+                                    <span>LinkedIn Jobs API</span>
+                                </a>
+                                <a href="https://developers.greenhouse.io/job-board.html" target="_blank" rel="noopener" class="flex items-center gap-2 p-2 bg-slate-900/60 border border-slate-700/60 hover:border-emerald-500/50 rounded-lg text-slate-300 hover:text-emerald-300 transition">
+                                    <i class="fa-solid fa-up-right-from-square text-emerald-400"></i>
+                                    <span>Greenhouse Harvest API</span>
+                                </a>
+                                <a href="https://developer.indeed.com/docs" target="_blank" rel="noopener" class="flex items-center gap-2 p-2 bg-slate-900/60 border border-slate-700/60 hover:border-indigo-500/50 rounded-lg text-slate-300 hover:text-indigo-300 transition">
+                                    <i class="fa-solid fa-up-right-from-square text-indigo-400"></i>
+                                    <span>Indeed Developer Docs</span>
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Webhook API Payload Simulator -->
+                        <div class="space-y-3 pt-4 border-t border-slate-800">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h3 class="text-sm font-semibold text-slate-300" id="ui-webhook-title">Integración API / ATS Webhook</h3>
+                                    <p class="text-xs text-slate-500" id="ui-webhook-desc">Payload estructurado JSON listo para enviar a ATS (Greenhouse, Workday, Lever).</p>
+                                </div>
+                                <span class="text-[10px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded font-mono">POST /api/v1/jobs</span>
+                            </div>
+
+                            <div class="relative">
+                                <textarea id="json-textarea" readonly class="w-full h-64 bg-navy-900 border border-slate-800 rounded-xl p-4 font-mono text-xs text-emerald-400 focus:outline-none custom-scrollbar leading-relaxed"></textarea>
+                                <button onclick="copyToClipboard('json-textarea')" class="absolute top-3 right-3 bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg text-xs border border-slate-700 flex items-center gap-1.5 transition">
+                                    <i class="fa-solid fa-copy"></i> <span id="ui-btn-copy-json">Copiar JSON</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Status Toast Notice -->
+                        <div id="toast-notice" class="hidden p-3 bg-emerald-950/80 border border-emerald-600/40 rounded-xl text-emerald-300 text-xs flex items-center gap-3">
+                            <i class="fa-solid fa-circle-check text-base"></i>
+                            <span id="toast-message">Proceso ejecutado con éxito.</span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Drawer Footer -->
+                <div class="px-6 py-4 bg-slate-950 border-t border-slate-800 flex justify-between items-center">
+                    <button onclick="openCreateModal(selectedRole ? selectedRole.id : null)" class="staff-only-inline px-4 py-2 bg-emerald-900/40 hover:bg-emerald-900/60 text-emerald-300 border border-emerald-700/40 text-xs font-semibold rounded-xl transition flex items-center gap-2" id="ui-btn-edit" style="display:none">
+                        <i class="fa-solid fa-pen-to-square"></i> <span class="es-text inline">Editar Vacante</span><span class="en-text inline">Edit Vacancy</span>
+                    </button>
+                    <button onclick="closeDrawer()" class="px-5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-xl transition" id="ui-btn-close">
+                        Cerrar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Data & Application Logic -->
+    <script>
+        // Data Structure — 19 SHIMA Special Investments roles (ES/EN), constructora e ingeniería
+        const defaultRolesData = [
+            {
+                id: "ROL-01",
+                dept: "direccion",
+                salary: 220000,
+                contract: "Indefinido",
+                vacancies: 1,
+                es: {
+                    title: "Director de División de Construcción",
+                    deptName: "Dirección de Proyectos",
+                    purpose: "Dirigir la estrategia de construcción de la compañía: cartera de obras, rentabilidad por proyecto y desarrollo de los equipos directivos, asegurando el cumplimiento de plazos, costes y calidad en todos los contratos.",
+                    responsibilities: [
+                        "Definir la estrategia de ejecución y los objetivos de la cartera de obras de la compañía.",
+                        "Liderar a los Directores de Proyecto y Jefes de Obra asegurando margen, plazo y calidad.",
+                        "Supervisar la selección de subcontratas, proveedores y medios productivos.",
+                        "Representar a la compañía ante clientes, propiedad y organismos de supervisión."
+                    ],
+                    requirements: [
+                        "15+ años en construcción, con 5+ en dirección de grandes proyectos de edificación o infraestructuras.",
+                        "Grado en Ingeniería Civil, Arquitectura o ADE; máster en dirección de obras valorable.",
+                        "Dominio de contratos llave en mano (EPC) y gestión de márgenes por proyecto.",
+                        "Liderazgo de equipos multidisciplinares y disponibilidad para viajar a obra."
+                    ]
+                },
+                en: {
+                    title: "Construction Division Director",
+                    deptName: "Project Direction",
+                    purpose: "Lead the company's construction strategy: project portfolio, per-project profitability and leadership team development, ensuring schedule, cost and quality compliance across all contracts.",
+                    responsibilities: [
+                        "Define the execution strategy and objectives of the company's works portfolio.",
+                        "Lead Project Directors and Site Managers ensuring margin, schedule and quality.",
+                        "Oversee selection of subcontractors, suppliers and productive resources.",
+                        "Represent the company before clients, owners and supervising authorities."
+                    ],
+                    requirements: [
+                        "15+ years in construction, with 5+ directing large building or infrastructure projects.",
+                        "Degree in Civil Engineering, Architecture or Business; construction management master's preferred.",
+                        "Strong command of turnkey (EPC) contracts and per-project margin management.",
+                        "Leadership of multidisciplinary teams and willingness to travel to site."
+                    ]
+                }
+            },
+            {
+                id: "ROL-02",
+                dept: "direccion",
+                salary: 180000,
+                contract: "Indefinido",
+                vacancies: 2,
+                es: {
+                    title: "Director de Proyectos",
+                    deptName: "Dirección de Proyectos",
+                    purpose: "Asumir la responsabilidad integral de grandes proyectos de construcción, desde la oferta hasta la entrega, garantizando rentabilidad, plazo, calidad y seguridad.",
+                    responsibilities: [
+                        "Dirigir el proyecto en todas sus fases: planificación, ejecución, entregas y cierre.",
+                        "Gestionar el contrato con el cliente, las revisiones de alcance y los extracontractuales.",
+                        "Controlar costes, cash-flow y márgenes mensuales del proyecto.",
+                        "Coordinar dirección de obra, ingeniería, calidad y seguridad en campo."
+                    ],
+                    requirements: [
+                        "12+ años en construcción, con 5+ como Project Manager o Director de Proyecto.",
+                        "Ingeniero Civil o Ingeniero Técnico; certificación PMP valorable.",
+                        "Experiencia en contratos públicos y privados y gestión de claims.",
+                        "Inglés avanzado para proyectos internacionales."
+                    ]
+                },
+                en: {
+                    title: "Project Director",
+                    deptName: "Project Direction",
+                    purpose: "Own end-to-end delivery of large construction projects, from tender to handover, guaranteeing profitability, schedule, quality and safety.",
+                    responsibilities: [
+                        "Direct the project through all phases: planning, execution, handover and close-out.",
+                        "Manage the client contract, scope revisions and variations/claims.",
+                        "Control project costs, cash-flow and monthly margins.",
+                        "Coordinate site management, engineering, quality and safety on the ground."
+                    ],
+                    requirements: [
+                        "12+ years in construction, with 5+ as Project Manager or Project Director.",
+                        "Civil Engineer or similar; PMP certification a plus.",
+                        "Experience with public and private contracts and claims management.",
+                        "Advanced English for international projects."
+                    ]
+                }
+            },
+            {
+                id: "ROL-03",
+                dept: "direccion",
+                salary: 140000,
+                contract: "Indefinido",
+                vacancies: 3,
+                es: {
+                    title: "Project Manager Senior",
+                    deptName: "Dirección de Proyectos",
+                    purpose: "Planificar, ejecutar y controlar proyectos de edificación e infraestructuras de tamaño medio-grande, garantizando el cumplimiento de plazo, presupuesto, calidad y seguridad.",
+                    responsibilities: [
+                        "Elaborar y mantener el plan de obra: cronograma, recursos y curva de avances.",
+                        "Gestionar subcontratas y proveedores, midiendo rendimiento y cumplimiento.",
+                        "Controlar costes devengados frente a presupuesto y anticipar desviaciones.",
+                        "Preparar comités de proyecto e informes de avance para el cliente."
+                    ],
+                    requirements: [
+                        "8+ años en gestión de proyectos de construcción.",
+                        "Ingeniero Civil, Arquitecto o similar.",
+                        "Dominio de MS Project / Primavera P6 y control de costes.",
+                        "Inglés intermedio-alto."
+                    ]
+                },
+                en: {
+                    title: "Senior Project Manager",
+                    deptName: "Project Direction",
+                    purpose: "Plan, execute and control mid-to-large building and infrastructure projects, ensuring schedule, budget, quality and safety compliance.",
+                    responsibilities: [
+                        "Build and maintain the works plan: schedule, resources and progress curves.",
+                        "Manage subcontractors and suppliers, tracking performance and compliance.",
+                        "Control accrued costs versus budget and anticipate deviations.",
+                        "Prepare project committees and client progress reports."
+                    ],
+                    requirements: [
+                        "8+ years in construction project management.",
+                        "Civil Engineer, Architect or similar.",
+                        "Proficiency with MS Project / Primavera P6 and cost control.",
+                        "Intermediate-advanced English."
+                    ]
+                }
+            },
+            {
+                id: "ROL-04",
+                dept: "direccion",
+                salary: 150000,
+                contract: "Indefinido",
+                vacancies: 1,
+                es: {
+                    title: "Director de Contratos y Claims",
+                    deptName: "Dirección de Proyectos",
+                    purpose: "Proteger la posición contractual de la compañía en todas sus obras: redacción y negociación de contratos, gestión de claims, variaciones y resolución de disputas.",
+                    responsibilities: [
+                        "Revisar y negociar contratos de obra, condiciones de pago, garantías y seguros.",
+                        "Instruir y cuantificar claims de prolongación y costes adicionales.",
+                        "Gestionar correspondencia contractual, actas y variaciones de alcance.",
+                        "Apoyar la resolución de disputas (comités, arbitraje, mediación)."
+                    ],
+                    requirements: [
+                        "10+ años en gestión contractual de obras de construcción o ingeniería.",
+                        "Grado en Derecho, Ingeniería o doble titulación valorable.",
+                        "Conocimiento de contratos FIDIC y marcos contractuales internacionales.",
+                        "Inglés C1."
+                    ]
+                },
+                en: {
+                    title: "Contracts & Claims Director",
+                    deptName: "Project Direction",
+                    purpose: "Protect the company's contractual position across all works: contract drafting and negotiation, claims management, variations and dispute resolution.",
+                    responsibilities: [
+                        "Review and negotiate construction contracts, payment terms, bonds and insurances.",
+                        "Prepare and quantify prolongation and additional cost claims.",
+                        "Manage contractual correspondence, certificates and scope variations.",
+                        "Support dispute resolution (DABs, arbitration, mediation)."
+                    ],
+                    requirements: [
+                        "10+ years in contractual management of construction or engineering works.",
+                        "Degree in Law, Engineering or a combined qualification preferred.",
+                        "Knowledge of FIDIC suites and international contractual frameworks.",
+                        "English C1."
+                    ]
+                }
+            },
+            {
+                id: "ROL-05",
+                dept: "ingenieria",
+                salary: 170000,
+                contract: "Indefinido",
+                vacancies: 1,
+                es: {
+                    title: "Director de Ingeniería",
+                    deptName: "Ingeniería",
+                    purpose: "Dirigir la oficina de ingeniería y definir los criterios técnicos de todos los proyectos: soluciones constructivas, ingeniería de detalle, value engineering y licencias.",
+                    responsibilities: [
+                        "Definir la estrategia técnica de las ofertas y de la ejecución de obra.",
+                        "Liderar equipos de ingeniería civil, estructuras e instalaciones, internos y externos.",
+                        "Aprobar soluciones técnicas, memorias y proyectos de detalle.",
+                        "Impulsar value engineering, industrialización y estandarización de soluciones."
+                    ],
+                    requirements: [
+                        "15+ años en ingeniería de proyectos de construcción, con 5+ dirigiendo equipos.",
+                        "Ingeniero de Caminos, Civil o Industrial.",
+                        "Experiencia en coordinación con dirección facultativa y laboratorios de ensayos.",
+                        "Inglés C1."
+                    ]
+                },
+                en: {
+                    title: "Engineering Director",
+                    deptName: "Engineering",
+                    purpose: "Lead the engineering office and set the technical criteria for every project: constructive solutions, detailed design, value engineering and permits.",
+                    responsibilities: [
+                        "Define the technical strategy for tenders and site execution.",
+                        "Lead civil, structural and MEP engineering teams, in-house and external.",
+                        "Approve technical solutions, design reports and detailed engineering packages.",
+                        "Drive value engineering, industrialization and solution standardization."
+                    ],
+                    requirements: [
+                        "15+ years in construction project engineering, with 5+ leading teams.",
+                        "Civil or Industrial Engineering degree.",
+                        "Experience coordinating with design supervision teams and testing laboratories.",
+                        "English C1."
+                    ]
+                }
+            },
+            {
+                id: "ROL-06",
+                dept: "ingenieria",
+                salary: 95000,
+                contract: "Indefinido",
+                vacancies: 4,
+                es: {
+                    title: "Ingeniero Civil Senior de Proyectos",
+                    deptName: "Ingeniería",
+                    purpose: "Desarrollar la ingeniería de detalle y el soporte técnico a obra: cálculo de estructuras, cimentaciones, movimientos de tierras y resolución de incidencias técnicas.",
+                    responsibilities: [
+                        "Elaborar y revisar cálculos, planos y memorias de estructuras y geotecnia.",
+                        "Dar soporte técnico diario a obra resolviendo consultas e incidencias.",
+                        "Revisar planos de taller y shop drawings de subcontratas.",
+                        "Colaborar en value engineering y optimización de soluciones constructivas."
+                    ],
+                    requirements: [
+                        "5+ años como ingeniero de proyecto en construcción.",
+                        "Grado en Ingeniería Civil.",
+                        "Dominio de CYPE, SAP2000 o Robot, y AutoCAD.",
+                        "Inglés B2-C1."
+                    ]
+                },
+                en: {
+                    title: "Senior Civil Project Engineer",
+                    deptName: "Engineering",
+                    purpose: "Deliver detailed engineering and technical support to site: structural calculations, foundations, earthworks and resolution of technical issues.",
+                    responsibilities: [
+                        "Produce and review structural and geotechnical calculations, drawings and reports.",
+                        "Provide daily technical support to site, resolving queries and issues.",
+                        "Review workshop drawings and subcontractors' shop drawings.",
+                        "Contribute to value engineering and optimization of constructive solutions."
+                    ],
+                    requirements: [
+                        "5+ years as a project engineer in construction.",
+                        "Degree in Civil Engineering.",
+                        "Proficiency with CYPE, SAP2000 or Robot, and AutoCAD.",
+                        "English B2-C1."
+                    ]
+                }
+            },
+            {
+                id: "ROL-07",
+                dept: "ingenieria",
+                salary: 110000,
+                contract: "Indefinido",
+                vacancies: 2,
+                es: {
+                    title: "BIM Manager",
+                    deptName: "Ingeniería",
+                    purpose: "Implantar y dirigir la metodología BIM en todas las fases del ciclo del proyecto: modelado, coordinación, detección de interferencias y entrega digital.",
+                    responsibilities: [
+                        "Definir el Plan de Ejecución BIM (BEP) por proyecto y el estándar corporativo.",
+                        "Coordinar modeladores y subcontratas en la plataforma CDE.",
+                        "Dirigir reuniones de coordinación multidisciplinar y detección de interferencias.",
+                        "Cuantificar obras desde el modelo y preparar entregables 4D/5D."
+                    ],
+                    requirements: [
+                        "6+ años en gestión BIM en edificación o infraestructuras.",
+                        "Grado en Ingeniería o Arquitectura; certificación Revit valorable.",
+                        "Dominio de Revit, Navisworks, Solibri y entornos CDE (BIM 360/ACC).",
+                        "Inglés B2+."
+                    ]
+                },
+                en: {
+                    title: "BIM Manager",
+                    deptName: "Engineering",
+                    purpose: "Deploy and lead BIM methodology across the whole project cycle: modeling, coordination, clash detection and digital delivery.",
+                    responsibilities: [
+                        "Define the project BIM Execution Plan (BEP) and the corporate standard.",
+                        "Coordinate modelers and subcontractors on the CDE platform.",
+                        "Chair multidisciplinary coordination meetings and clash detection sessions.",
+                        "Quantity-take-off from models and prepare 4D/5D deliverables."
+                    ],
+                    requirements: [
+                        "6+ years in BIM management for buildings or infrastructure.",
+                        "Degree in Engineering or Architecture; Revit certification a plus.",
+                        "Proficiency with Revit, Navisworks, Solibri and CDE environments (BIM 360/ACC).",
+                        "English B2+."
+                    ]
+                }
+            },
+            {
+                id: "ROL-08",
+                dept: "ingenieria",
+                salary: 85000,
+                contract: "Indefinido",
+                vacancies: 3,
+                es: {
+                    title: "Ingeniero de Instalaciones (MEP)",
+                    deptName: "Ingeniería",
+                    purpose: "Diseñar y supervisar las instalaciones mecánicas, eléctricas y de fontanería (MEP) de los proyectos, garantizando su coordinación con obra y su rendimiento energético.",
+                    responsibilities: [
+                        "Desarrollar la ingeniería de instalaciones HVAC, electricidad y fontanería.",
+                        "Coordinar el montaje de MEP en obra con el resto de disciplinas.",
+                        "Revisar propuestas técnicas y económicas de instaladores y proveedores.",
+                        "Participar en pruebas, puestas en marcha y legalización de instalaciones."
+                    ],
+                    requirements: [
+                        "5+ años en ingeniería de instalaciones en edificación.",
+                        "Ingeniero Industrial o Ingeniero Técnico Industrial.",
+                        "Conocimiento de normativa eléctrica, térmica y de eficiencia energética.",
+                        "Inglés B2."
+                    ]
+                },
+                en: {
+                    title: "MEP Engineer",
+                    deptName: "Engineering",
+                    purpose: "Design and supervise mechanical, electrical and plumbing (MEP) systems across projects, ensuring coordination with site works and energy performance.",
+                    responsibilities: [
+                        "Develop HVAC, electrical and plumbing engineering packages.",
+                        "Coordinate MEP installation on site with all other disciplines.",
+                        "Review technical and commercial proposals from installers and suppliers.",
+                        "Take part in testing, commissioning and statutory certification of installations."
+                    ],
+                    requirements: [
+                        "5+ years in building services engineering.",
+                        "Industrial Engineer or Technical Industrial Engineer.",
+                        "Knowledge of electrical, HVAC and energy-efficiency codes.",
+                        "English B2."
+                    ]
+                }
+            },
+            {
+                id: "ROL-09",
+                dept: "ingenieria",
+                salary: 90000,
+                contract: "Indefinido",
+                vacancies: 2,
+                es: {
+                    title: "Ingeniero de Planificación y Costos",
+                    deptName: "Ingeniería",
+                    purpose: "Construir y mantener las planificaciones de obra y los modelos de costes: cronogramas, curvas S, análisis de productividad y proyecciones de cierre.",
+                    responsibilities: [
+                        "Desarrollar cronogramas de obra y su actualización periódica.",
+                        "Elaborar curvas de valor acumulado y análisis de desviaciones (EVM).",
+                        "Medir productividades reales y alimentar la base de datos de rendimientos.",
+                        "Simular escenarios de plazo y coste para la toma de decisiones."
+                    ],
+                    requirements: [
+                        "5+ años en planificación y control de obra.",
+                        "Ingeniero Civil o Industrial.",
+                        "Dominio de Primavera P6, MS Project y Excel avanzado.",
+                        "Inglés B2+."
+                    ]
+                },
+                en: {
+                    title: "Planning & Cost Engineer",
+                    deptName: "Engineering",
+                    purpose: "Build and maintain project schedules and cost models: timelines, S-curves, productivity analysis and completion forecasts.",
+                    responsibilities: [
+                        "Develop works schedules and keep them regularly updated.",
+                        "Produce earned-value curves and deviation analysis (EVM).",
+                        "Measure actual productivities and feed the performance database.",
+                        "Simulate schedule and cost scenarios for decision making."
+                    ],
+                    requirements: [
+                        "5+ years in planning and site cost control.",
+                        "Civil or Industrial Engineer.",
+                        "Proficiency with Primavera P6, MS Project and advanced Excel.",
+                        "English B2+."
+                    ]
+                }
+            },
+            {
+                id: "ROL-10",
+                dept: "obra",
+                salary: 130000,
+                contract: "Indefinido",
+                vacancies: 2,
+                es: {
+                    title: "Director de Obra",
+                    deptName: "Ejecución de Obra",
+                    purpose: "Dirigir la ejecución física de grandes obras, respondiendo de plazo, calidad, seguridad y coste en campo, y liderando al equipo de producción.",
+                    responsibilities: [
+                        "Dirigir la producción diaria de obra y los planes semanales de trabajo.",
+                        "Gestionar subcontratas, acopios, medios auxiliares y maquinaria.",
+                        "Garantizar el cumplimiento del plan de seguridad y salud y del plan de calidad.",
+                        "Mantener la relación diaria con dirección facultativa, cliente y técnicos del proyecto."
+                    ],
+                    requirements: [
+                        "12+ años en ejecución de obra, con 5+ como Director o Jefe de Obra de grandes proyectos.",
+                        "Ingeniero Civil, Arquitecto o Aparejador con experiencia equivalente.",
+                        "Liderazgo de equipos numerosos de producción.",
+                        "Disponibilidad para residir en la zona de obra."
+                    ]
+                },
+                en: {
+                    title: "Site Construction Director",
+                    deptName: "Site Execution",
+                    purpose: "Direct the physical execution of major works, answering for schedule, quality, safety and cost on the ground while leading the production team.",
+                    responsibilities: [
+                        "Lead daily site production and weekly work plans.",
+                        "Manage subcontractors, laydown areas, temporary works and plant.",
+                        "Enforce compliance with the health & safety plan and the quality plan.",
+                        "Liaise daily with design supervision, client and project engineers."
+                    ],
+                    requirements: [
+                        "12+ years in site execution, with 5+ as Director or Site Manager of major projects.",
+                        "Civil Engineer, Architect or Quantity Surveyor with equivalent experience.",
+                        "Proven leadership of large production teams.",
+                        "Availability to live near the site."
+                    ]
+                }
+            },
+            {
+                id: "ROL-11",
+                dept: "obra",
+                salary: 85000,
+                contract: "Obra / Proyecto",
+                vacancies: 5,
+                es: {
+                    title: "Jefe de Obra",
+                    deptName: "Ejecución de Obra",
+                    purpose: "Organizar y supervisar la ejecución de la obra en su ámbito: equipos, subcontratas, materiales y seguridad, cumpliendo el cronograma y los estándares de calidad.",
+                    responsibilities: [
+                        "Planificar y dirigir el trabajo diario de los equipos de producción.",
+                        "Controlar mediciones, rendimientos y recepción de materiales en obra.",
+                        "Supervisar el cumplimiento del plan de calidad y del plan de seguridad.",
+                        "Elaborar partes de trabajo, avances y necesidades a corto plazo."
+                    ],
+                    requirements: [
+                        "8+ años en producción de obra.",
+                        "Ingeniero Técnico, Aparejador o experiencia equivalente acreditada.",
+                        "Conocimiento de lectura de planos y medición de unidades de obra.",
+                        "Carnet de conducir y disponibilidad para cambiar de obra."
+                    ]
+                },
+                en: {
+                    title: "Site Manager",
+                    deptName: "Site Execution",
+                    purpose: "Organize and supervise site execution within your scope: crews, subcontractors, materials and safety, meeting the schedule and quality standards.",
+                    responsibilities: [
+                        "Plan and lead the daily work of production crews.",
+                        "Control quantities, productivity and material reception on site.",
+                        "Supervise compliance with the quality plan and the safety plan.",
+                        "Prepare daily reports, progress records and short-term needs."
+                    ],
+                    requirements: [
+                        "8+ years in site production.",
+                        "Technical Engineering, Quantity Surveyor degree or equivalent proven experience.",
+                        "Drawing reading and unit-rate measurement skills.",
+                        "Driving license and willingness to move between sites."
+                    ]
+                }
+            },
+            {
+                id: "ROL-12",
+                dept: "obra",
+                salary: 70000,
+                contract: "Obra / Proyecto",
+                vacancies: 4,
+                es: {
+                    title: "Jefe de Producción",
+                    deptName: "Ejecución de Obra",
+                    purpose: "Liderar el equipo de producción en frentes de obra (estructuras, albañilería, acabados), cumpliendo programa, calidad y seguridad en cada frente.",
+                    responsibilities: [
+                        "Organizar cuadrillas, tareas y rendimientos en los frentes asignados.",
+                        "Verificar replanteos, encofrados, armaduras y recepción de fases.",
+                        "Coordinar con oficina técnica los detalles constructivos de ejecución.",
+                        "Aplicar el plan de seguridad en campo y las inspecciones previas a la tarea."
+                    ],
+                    requirements: [
+                        "6+ años como jefe de equipo o encargado en obra de edificación.",
+                        "Formación técnica en construcción (FP o similar).",
+                        "Lectura de planos y control de calidad en ejecución.",
+                        "Disponibilidad inmediata para incorporación a obra."
+                    ]
+                },
+                en: {
+                    title: "Production Team Leader",
+                    deptName: "Site Execution",
+                    purpose: "Lead the production crew across work fronts (structures, masonry, finishes), meeting schedule, quality and safety on every front.",
+                    responsibilities: [
+                        "Organize gangs, tasks and productivity on assigned fronts.",
+                        "Check setting-out, formwork, rebar and phase handovers.",
+                        "Coordinate execution details with the technical office.",
+                        "Apply the site safety plan and pre-task inspections."
+                    ],
+                    requirements: [
+                        "6+ years as crew leader or foreman on building works.",
+                        "Technical training in construction (vocational or similar).",
+                        "Drawing reading and on-site quality control skills.",
+                        "Immediate availability to join site."
+                    ]
+                }
+            },
+            {
+                id: "ROL-13",
+                dept: "obra",
+                salary: 55000,
+                contract: "Obra / Proyecto",
+                vacancies: 3,
+                es: {
+                    title: "Topógrafo de Obra",
+                    deptName: "Ejecución de Obra",
+                    purpose: "Ejecutar todos los trabajos topográficos de la obra: replanteos, control geométrico, mediciones de volumen y soporte a producción.",
+                    responsibilities: [
+                        "Replantear ejes, cotas, encofrados y anclajes según planos.",
+                        "Controlar la geometría de estructuras y terraplenados con estación total y GNSS.",
+                        "Medir volúmenes de tierras y elaborar modelos de superficie.",
+                        "Mantener la red de puntos de control y su verificación periódica."
+                    ],
+                    requirements: [
+                        "4+ años como topógrafo en obra.",
+                        "Grado o FP en Topografía.",
+                        "Dominio de estación total, GNSS y AutoCAD / Civil 3D.",
+                        "Disponibilidad para incorporarse a obra fuera de su ciudad."
+                    ]
+                },
+                en: {
+                    title: "Site Surveyor",
+                    deptName: "Site Execution",
+                    purpose: "Carry out all surveying works on site: setting-out, geometric control, volume measurements and production support.",
+                    responsibilities: [
+                        "Set out axes, levels, formwork and anchors according to drawings.",
+                        "Control geometry of structures and embankments with total station and GNSS.",
+                        "Measure earthworks volumes and build surface models.",
+                        "Maintain the control point network and its periodic verification."
+                    ],
+                    requirements: [
+                        "4+ years as a site surveyor.",
+                        "Degree or vocational training in Surveying.",
+                        "Proficiency with total station, GNSS and AutoCAD / Civil 3D.",
+                        "Availability to join a site away from home city."
+                    ]
+                }
+            },
+            {
+                id: "ROL-14",
+                dept: "hse",
+                salary: 120000,
+                contract: "Indefinido",
+                vacancies: 1,
+                es: {
+                    title: "Director HSE y Medio Ambiente",
+                    deptName: "HSE y Calidad",
+                    purpose: "Definir y dirigir la estrategia de seguridad, salud, medio ambiente y calidad social de la compañía, logrando una cultura preventiva sólida y el cumplimiento normativo en todas las obras.",
+                    responsibilities: [
+                        "Definir la política HSE, objetivos y KPIs del grupo y su seguimiento.",
+                        "Dirigir el equipo de coordinadores de seguridad de todas las obras.",
+                        "Gestionar auditorías, certificaciones ISO 45001/14001 y relación con la autoridad laboral.",
+                        "Investigar incidentes y accidentes e implantar acciones correctivas."
+                    ],
+                    requirements: [
+                        "12+ años en prevención de riesgos laborales en construcción, con experiencia directiva.",
+                        "Máster en Prevención de Riesgos Laborales (especialidades completas) o equivalente.",
+                        "Experiencia en ISO 45001, ISO 14001 y gestión de subcontratas.",
+                        "Inglés C1."
+                    ]
+                },
+                en: {
+                    title: "HSE & Environment Director",
+                    deptName: "HSE & Quality",
+                    purpose: "Define and lead the company's safety, health, environmental and social-quality strategy, building a strong preventive culture and regulatory compliance across all sites.",
+                    responsibilities: [
+                        "Set the group HSE policy, objectives and KPIs and monitor them.",
+                        "Lead the team of site safety coordinators across all works.",
+                        "Manage audits, ISO 45001/14001 certifications and relations with labor authorities.",
+                        "Investigate incidents and accidents and implement corrective actions."
+                    ],
+                    requirements: [
+                        "12+ years in construction occupational safety, with management experience.",
+                        "Master's in Occupational Risk Prevention (full specialties) or equivalent.",
+                        "Experience with ISO 45001, ISO 14001 and subcontractor management.",
+                        "English C1."
+                    ]
+                }
+            },
+            {
+                id: "ROL-15",
+                dept: "hse",
+                salary: 60000,
+                contract: "Obra / Proyecto",
+                vacancies: 6,
+                es: {
+                    title: "Coordinador HSE de Obra",
+                    deptName: "HSE y Calidad",
+                    purpose: "Desplegar y supervisar el plan de seguridad y salud en obra: inspecciones, permisos de trabajo, formación en campo y control de subcontratas.",
+                    responsibilities: [
+                        "Realizar inspecciones planificadas de seguridad y registrar hallazgos.",
+                        "Gestionar permisos de trabajo en caliente, alturas y espacios confinados.",
+                        "Impartir inducciones y charlas diarias de seguridad en campo.",
+                        "Verificar la documentación preventiva de subcontratas antes de su acceso a obra."
+                    ],
+                    requirements: [
+                        "3+ años como técnico de prevención en obra.",
+                        "Máster en Prevención de Riesgos Laborales o FP superior en PRL con experiencia.",
+                        "Conocimiento de normativa de obra y trabajos en altura.",
+                        "Disponibilidad para residir en zona de obra."
+                    ]
+                },
+                en: {
+                    title: "Site HSE Coordinator",
+                    deptName: "HSE & Quality",
+                    purpose: "Deploy and supervise the site health & safety plan: inspections, work permits, field training and subcontractor control.",
+                    responsibilities: [
+                        "Run planned safety inspections and record findings.",
+                        "Manage hot works, work-at-height and confined-space permits.",
+                        "Deliver inductions and daily toolbox talks on site.",
+                        "Check subcontractors' safety documentation before site access."
+                    ],
+                    requirements: [
+                        "3+ years as a site prevention officer.",
+                        "Master's in Occupational Risk Prevention or vocational HSE qualification with experience.",
+                        "Knowledge of construction codes and work-at-height regulations.",
+                        "Availability to live near the site."
+                    ]
+                }
+            },
+            {
+                id: "ROL-16",
+                dept: "hse",
+                salary: 80000,
+                contract: "Indefinido",
+                vacancies: 1,
+                es: {
+                    title: "Jefe de Calidad de Obra",
+                    deptName: "HSE y Calidad",
+                    purpose: "Garantizar que la obra se ejecuta conforme al plan de calidad, a la normativa y a las especificaciones del proyecto, gestionando no conformidades y ensayos.",
+                    responsibilities: [
+                        "Elaborar y desplegar el Plan de Calidad de la obra y sus procedimientos.",
+                        "Gestionar inspecciones, puntos de parada y libros de ensayos de materiales.",
+                        "Tratar no conformidades, causas raíz y acciones correctivas.",
+                        "Preparar la documentación de entrega y el expediente final de la obra."
+                    ],
+                    requirements: [
+                        "6+ años en control de calidad de obra de edificación o civil.",
+                        "Ingeniero, Arquitecto o Aparejador.",
+                        "Conocimiento de ISO 9001, códigos técnicos estructurales y ensayos de materiales.",
+                        "Inglés B2."
+                    ]
+                },
+                en: {
+                    title: "Site Quality Manager",
+                    deptName: "HSE & Quality",
+                    purpose: "Ensure the works are executed in line with the quality plan, regulations and project specifications, managing non-conformities and testing.",
+                    responsibilities: [
+                        "Prepare and roll out the site Quality Plan and its procedures.",
+                        "Manage inspections, hold points and material testing records.",
+                        "Handle non-conformities, root causes and corrective actions.",
+                        "Prepare handover documentation and the final project file."
+                    ],
+                    requirements: [
+                        "6+ years in quality control of building or civil works.",
+                        "Engineer, Architect or Quantity Surveyor.",
+                        "Knowledge of ISO 9001, structural codes and material testing.",
+                        "English B2."
+                    ]
+                }
+            },
+            {
+                id: "ROL-17",
+                dept: "comercial",
+                salary: 140000,
+                contract: "Indefinido",
+                vacancies: 1,
+                es: {
+                    title: "Director Comercial y de Licitaciones",
+                    deptName: "Comercial",
+                    purpose: "Dirigir la estrategia comercial de la constructora: detección de oportunidades, licitaciones públicas y privadas, y consolidación de la cartera de contratos futuros.",
+                    responsibilities: [
+                        "Definir el plan comercial y el pipeline de oportunidades por sector y territorio.",
+                        "Dirigir la preparación y presentación de ofertas y licitaciones.",
+                        "Negociar contratos con clientes públicos y privados junto a dirección de contratos.",
+                        "Mantener relaciones con promotores, ingenierías e instituciones."
+                    ],
+                    requirements: [
+                        "12+ años en comercial y licitaciones del sector de la construcción.",
+                        "Ingeniero Civil o ADE; máster en dirección de empresas valorable.",
+                        "Experiencia en licitaciones públicas (pliegos) y contratos EPC.",
+                        "Red de contactos en el sector e inglés C1."
+                    ]
+                },
+                en: {
+                    title: "Commercial & Tenders Director",
+                    deptName: "Commercial",
+                    purpose: "Lead the contractor's commercial strategy: opportunity sourcing, public and private tenders, and consolidation of the future contract portfolio.",
+                    responsibilities: [
+                        "Define the commercial plan and opportunity pipeline by sector and territory.",
+                        "Lead preparation and submission of bids and tenders.",
+                        "Negotiate contracts with public and private clients alongside the contracts team.",
+                        "Maintain relationships with developers, engineering firms and institutions."
+                    ],
+                    requirements: [
+                        "12+ years in construction commercial management and tendering.",
+                        "Civil Engineering or Business degree; management master's preferred.",
+                        "Experience with public tenders and EPC contracts.",
+                        "Industry network and English C1."
+                    ]
+                }
+            },
+            {
+                id: "ROL-18",
+                dept: "comercial",
+                salary: 65000,
+                contract: "Indefinido",
+                vacancies: 2,
+                es: {
+                    title: "Técnico de Ofertas y Licitaciones",
+                    deptName: "Comercial",
+                    purpose: "Elaborar las ofertas técnicas y económicas de la compañía: mediciones, precios, análisis de costes y dossieres de licitación.",
+                    responsibilities: [
+                        "Medir y presupuestar unidades de obra a partir de proyectos y pliegos.",
+                        "Solicitar y comparar ofertas de subcontratas y proveedores.",
+                        "Elaborar el dossier técnico de la oferta: metodología, medios y cronograma.",
+                        "Analizar costes reales de obras terminadas para actualizar la base de precios."
+                    ],
+                    requirements: [
+                        "3+ años en oficina técnica o departamento de ofertas.",
+                        "Ingeniero Técnico, Aparejador o Ingeniero Civil.",
+                        "Dominio de Presto o similar y Excel avanzado.",
+                        "Inglés B2 valorable."
+                    ]
+                },
+                en: {
+                    title: "Bid & Estimation Engineer",
+                    deptName: "Commercial",
+                    purpose: "Prepare the company's technical and commercial bids: quantity take-offs, pricing, cost analysis and tender dossiers.",
+                    responsibilities: [
+                        "Measure and price work units from drawings and tender documents.",
+                        "Request and compare subcontractor and supplier quotations.",
+                        "Prepare the technical bid dossier: methodology, resources and schedule.",
+                        "Analyze actual costs of completed works to update the price database."
+                    ],
+                    requirements: [
+                        "3+ years in a technical office or estimating department.",
+                        "Technical Engineer, Quantity Surveyor or Civil Engineer.",
+                        "Proficiency with estimating tools (e.g. Presto) and advanced Excel.",
+                        "English B2 a plus."
+                    ]
+                }
+            },
+            {
+                id: "ROL-19",
+                dept: "admin",
+                salary: 160000,
+                contract: "Indefinido",
+                vacancies: 1,
+                es: {
+                    title: "Director Financiero (CFO)",
+                    deptName: "Administración y Finanzas",
+                    purpose: "Dirigir la función financiera de la compañía: tesorería de obras, financiación de proyectos, control de gestión y relación con bancos, auditoras e inversores.",
+                    responsibilities: [
+                        "Gestionar la tesorería de obra: certificaciones, pagos a proveedores y cash-flow por proyecto.",
+                        "Negociar financiación de proyectos, avales, garantías y seguros de crédito.",
+                        "Dirigir el control de gestión: cierres mensuales, presupuestos y reporting a dirección.",
+                        "Supervisar fiscalidad, auditorías y cumplimiento financiero."
+                    ],
+                    requirements: [
+                        "15+ años en finanzas, con 5+ en el sector de la construcción o ingeniería.",
+                        "Grado en ADE, Economía o Finanzas; MBA o CFA valorable.",
+                        "Dominio de financiación de obra, avales y seguros de caución.",
+                        "Inglés C1."
+                    ]
+                },
+                en: {
+                    title: "Chief Financial Officer (CFO)",
+                    deptName: "Administration & Finance",
+                    purpose: "Lead the company's finance function: works treasury, project financing, management control and relations with banks, auditors and investors.",
+                    responsibilities: [
+                        "Manage works treasury: certificates, supplier payments and per-project cash-flow.",
+                        "Negotiate project financing, bonds, guarantees and credit insurance.",
+                        "Lead management control: monthly closings, budgets and executive reporting.",
+                        "Oversee taxation, audits and financial compliance."
+                    ],
+                    requirements: [
+                        "15+ years in finance, with 5+ in the construction or engineering sector.",
+                        "Degree in Business, Economics or Finance; MBA or CFA preferred.",
+                        "Strong command of project financing, bonds and surety insurance.",
+                        "English C1."
+                    ]
+                }
+            }
+        ];
+
+        // UI Translation Dictionary
+        const i18n = {
+            es: {
+                subtitle: "Plataforma de Reclutamiento · Construcción e Ingeniería",
+                statRoles: "Total Perfiles:",
+                budgetLabel: "Presupuesto Anual Base",
+                positionsLabel: "Vacantes Totales",
+                searchPlaceholder: "Buscar por rol, ubicación, palabras clave...",
+                allDepts: "Todos los Departamentos",
+                deptDireccion: "Dirección de Proyectos",
+                deptIngenieria: "Ingeniería",
+                deptObra: "Ejecución de Obra",
+                deptHse: "HSE y Calidad",
+                deptComercial: "Comercial",
+                deptAdmin: "Administración y Finanzas",
+                emptyTitle: "No se encontraron resultados",
+                emptyDesc: "Intenta ajustar los criterios de búsqueda o de departamento.",
+                tabOverview: "Detalles del Rol",
+                tabExport: "Copiar (Markdown / HTML)",
+                tabIntegrate: "Publicar / Integración API",
+                lblDept: "Departamento",
+                lblContract: "Contrato",
+                lblSalary: "Salario Anual",
+                lblVacancies: "Vacantes",
+                lblPurpose: "Propósito del Rol",
+                lblResp: "Responsabilidades Principales",
+                lblReq: "Requisitos del Candidato",
+                lblFormat: "Formato de Salida",
+                btnCopyCode: "Copiar Código",
+                directPublishTitle: "Publicación Directa en Portales",
+                webhookTitle: "Integración API / ATS Webhook",
+                webhookDesc: "Payload estructurado JSON listo para enviar a ATS (Greenhouse, Workday, Lever).",
+                btnCopyJson: "Copiar JSON",
+                btnClose: "Cerrar",
+                viewDetail: "Ver & Publicar",
+                copiedToast: "Copiado al portapapeles con éxito",
+                publishedToast: "Solicitud enviada a portal: ",
+                createModal: {
+                    title: "Crear Nueva Vacante",
+                    titleEdit: "Editar Vacante",
+                    code: "Código",
+                    codePlaceholder: "ROL-20",
+                    dept: "Departamento",
+                    vacancies: "Vacantes",
+                    titleEs: "Título (ES)",
+                    titleEn: "Título (EN)",
+                    salary: "Salario Anual USD",
+                    contract: "Tipo Contrato",
+                    purposeEs: "Propósito (ES)",
+                    purposeEn: "Propósito (EN)",
+                    respEs: "Responsabilidades (ES) — una por línea",
+                    respEn: "Responsabilidades (EN) — una por línea",
+                    reqEs: "Requisitos (ES) — uno por línea",
+                    reqEn: "Requisitos (EN) — uno por línea",
+                    q1: "Knockout Q1",
+                    q2: "Knockout Q2",
+                    q3: "Knockout Q3",
+                    q4: "Knockout Q4",
+                    q5: "Knockout Q5",
+                    save: "Guardar Vacante",
+                    cancel: "Cancelar",
+                    delete: "Eliminar",
+                    edit: "Editar",
+                    savedToast: "Vacante guardada correctamente",
+                    deletedToast: "Vacante eliminada",
+                    errorRequired: "Completa todos los campos obligatorios",
+                    customBadge: "PERSONALIZADA",
+                    sectionBasic: "Información Básica",
+                    sectionDesc: "Descripción Bilingüe",
+                    sectionKnockout: "Preguntas Knockout (LinkedIn)"
+                }
+            },
+            en: {
+                subtitle: "Recruitment Platform · Construction & Engineering ",
+                statRoles: "Total Roles:",
+                budgetLabel: "Base Annual Budget",
+                positionsLabel: "Total Open Openings",
+                searchPlaceholder: "Search role, location, keywords...",
+                allDepts: "All Departments",
+                deptDireccion: "Project Direction",
+                deptIngenieria: "Engineering",
+                deptObra: "Site Execution",
+                deptHse: "HSE & Quality",
+                deptComercial: "Commercial",
+                deptAdmin: "Administration & Finance",
+                emptyTitle: "No matching roles found",
+                emptyDesc: "Try adjusting your search query or department filter.",
+                tabOverview: "Role Overview",
+                tabExport: "Copy Code (Markdown / HTML)",
+                tabIntegrate: "Publish / API Integration",
+                lblDept: "Department",
+                lblContract: "Contract Type",
+                lblSalary: "Annual Base Salary",
+                lblVacancies: "Vacancies",
+                lblPurpose: "Role Purpose",
+                lblResp: "Key Responsibilities",
+                lblReq: "Candidate Requirements",
+                lblFormat: "Output Format",
+                btnCopyCode: "Copy Code",
+                directPublishTitle: "Direct Job Board Publishing",
+                webhookTitle: "API / ATS Webhook Integration",
+                webhookDesc: "Structured JSON payload ready for Enterprise ATS (Greenhouse, Workday, Lever).",
+                btnCopyJson: "Copy JSON Payload",
+                btnClose: "Close",
+                viewDetail: "View & Publish",
+                copiedToast: "Successfully copied to clipboard",
+                publishedToast: "Publish request sent to portal: ",
+                createModal: {
+                    title: "Create New Vacancy",
+                    titleEdit: "Edit Vacancy",
+                    code: "Code",
+                    codePlaceholder: "ROL-20",
+                    dept: "Department",
+                    vacancies: "Vacancies",
+                    titleEs: "Title (ES)",
+                    titleEn: "Title (EN)",
+                    salary: "Annual Salary USD",
+                    contract: "Contract Type",
+                    purposeEs: "Purpose (ES)",
+                    purposeEn: "Purpose (EN)",
+                    respEs: "Responsibilities (ES) — one per line",
+                    respEn: "Responsibilities (EN) — one per line",
+                    reqEs: "Requirements (ES) — one per line",
+                    reqEn: "Requirements (EN) — one per line",
+                    q1: "Knockout Q1",
+                    q2: "Knockout Q2",
+                    q3: "Knockout Q3",
+                    q4: "Knockout Q4",
+                    q5: "Knockout Q5",
+                    save: "Save Vacancy",
+                    cancel: "Cancel",
+                    delete: "Delete",
+                    edit: "Edit",
+                    savedToast: "Vacancy saved successfully",
+                    deletedToast: "Vacancy deleted",
+                    errorRequired: "Please fill in all required fields",
+                    customBadge: "CUSTOM",
+                    sectionBasic: "Basic Information",
+                    sectionDesc: "Bilingual Description",
+                    sectionKnockout: "Knockout Questions (LinkedIn)"
+                }
+            }
+        };
+
+        // Application State
+        let currentLang = 'es';
+        let activeDept = 'all';
+        let selectedRole = null;
+        let activeExportFormat = 'markdown';
+        let rolesData = []; // Will be merged: defaultRolesData + customRoles from localStorage/cloud
+        let editingRoleId = null; // When set, save will update instead of create
+
+        // === CLOUD CONFIG (GitHub Pages) ===
+        // TODO SHIMA: sustituye usuario y repo por los de GitHub Pages de SHIMA antes de usar "Sync GitHub"
+        const GITHUB_USER = 'SHIMA-GITHUB-USER';
+        const GITHUB_REPO = 'SHIMA-REPO';
+        const GITHUB_BRANCH = 'main';
+        const CLOUD_JSON_PATH = 'vacancies.json';
+        // GitHub edit URL for the vacancies.json file
+        const GITHUB_EDIT_URL = `https://github.com/${GITHUB_USER}/${GITHUB_REPO}/edit/${GITHUB_BRANCH}/${CLOUD_JSON_PATH}`;
+        const GITHUB_NEW_FILE_URL = `https://github.com/${GITHUB_USER}/${GITHUB_REPO}/new/${GITHUB_BRANCH}`;
+
+        // === PERSISTENCE: localStorage (instant) + Cloud fetch (async) ===
+        const CUSTOM_ROLES_KEY = 'shima_custom_roles_v1';
+
+        function loadCustomRolesLocal() {
+            try {
+                return JSON.parse(localStorage.getItem(CUSTOM_ROLES_KEY) || '[]');
+            } catch(e) { return []; }
+        }
+
+        // Alias for backward compatibility with existing calls
+        function loadCustomRoles() { return loadCustomRolesLocal(); }
+
+        function saveCustomRoles(customRoles) {
+            try {
+                localStorage.setItem(CUSTOM_ROLES_KEY, JSON.stringify(customRoles));
+            } catch(e) { console.warn('localStorage save failed', e); }
+        }
+
+        // === CLOUD FETCH: load vacancies.json from GitHub Pages ===
+        async function fetchCloudRoles() {
+            try {
+                // Relative URL — works when portal is hosted on GitHub Pages
+                // Falls back gracefully when running locally (file:// protocol)
+                const response = await fetch(CLOUD_JSON_PATH + '?t=' + Date.now()); // cache-buster
+                if (!response.ok) return null;
+                const data = await response.json();
+                if (Array.isArray(data)) return data;
+                return null;
+            } catch(e) {
+                // Expected when running locally (file://) or file not yet uploaded
+                return null;
+            }
+        }
+
+        function mergeRoles() {
+            // Step 1: instant load from localStorage (synchronous)
+            const local = loadCustomRolesLocal();
+            rolesData = [...defaultRolesData, ...local];
+            updateCounters();
+            renderRoles();
+
+            // Step 2: async fetch from cloud (GitHub Pages vacancies.json)
+            fetchCloudRoles().then(cloud => {
+                if (cloud && cloud.length > 0) {
+                    // Cloud has data — compare with local
+                    const localCount = local.length;
+                    const cloudCount = cloud.length;
+                    // If cloud has MORE roles OR different content, sync down
+                    if (cloudCount > localCount || JSON.stringify(cloud) !== JSON.stringify(local)) {
+                        saveCustomRoles(cloud); // sync to localStorage
+                        rolesData = [...defaultRolesData, ...cloud];
+                        updateCounters();
+                        renderRoles();
+                        renderDepartmentFilters();
+                        showToast(currentLang === 'es' ? 'Sincronizado desde la nube' : 'Synced from cloud');
+                    }
+                }
+            }).catch(e => { /* silent — use localStorage */ });
+        }
+
+        function updateCounters() {
+            const countEl = document.getElementById('ui-roles-count');
+            if (countEl) countEl.innerText = rolesData.length;
+            updateTotals();
+        }
+
+        function updateTotals() {
+            const tvEl = document.getElementById('ui-total-vacancies');
+            const tbEl = document.getElementById('ui-total-budget');
+            // CONFIDENCIAL: el presupuesto anual y el total de vacantes solo se muestran al staff autenticado
+            if (!document.body.classList.contains('staff-auth')) {
+                if (tvEl) tvEl.innerText = '—';
+                if (tbEl) tbEl.innerText = '—';
+                return;
+            }
+            const totalVacancies = rolesData.reduce((s, r) => s + (r.vacancies || 1), 0);
+            const totalBudget = rolesData.reduce((s, r) => s + (r.salary || 0) * (r.vacancies || 1), 0);
+            if (tvEl) tvEl.innerText = totalVacancies + (currentLang === 'es' ? ' Puestos' : ' Openings');
+            if (tbEl) tbEl.innerText = '$' + totalBudget.toLocaleString() + ' USD';
+        }
+
+        function generateNextRoleId() {
+            const existing = rolesData.map(r => r.id);
+            let maxNum = 19;
+            existing.forEach(id => {
+                const m = id.match(/^ROL-(\d+)$/);
+                if (m) maxNum = Math.max(maxNum, parseInt(m[1]));
+            });
+            return 'ROL-' + String(maxNum + 1).padStart(2, '0');
+        }
+
+        // Initialize App
+        window.onload = function() {
+            mergeRoles();
+            renderDepartmentFilters();
+            renderRoles();
+            updateStaticText();
+            checkStaffSession(); // Restore staff session if active
+        };
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            // Toggle body class for .es-text/.en-text bilingual spans
+            document.body.classList.remove('lang-es', 'lang-en');
+            document.body.classList.add('lang-' + lang);
+            document.getElementById('btn-lang-es').className = lang === 'es' ? 'px-3 py-1.5 text-xs font-medium rounded-md transition-all bg-gold-500 text-slate-950 font-semibold shadow' : 'px-3 py-1.5 text-xs font-medium rounded-md transition-all text-slate-400 hover:text-white';
+            document.getElementById('btn-lang-en').className = lang === 'en' ? 'px-3 py-1.5 text-xs font-medium rounded-md transition-all bg-gold-500 text-slate-950 font-semibold shadow' : 'px-3 py-1.5 text-xs font-medium rounded-md transition-all text-slate-400 hover:text-white';
+            
+            updateStaticText();
+            renderDepartmentFilters();
+            renderRoles();
+            updateTotals();
+
+            if (selectedRole) {
+                populateDrawer(selectedRole);
+            }
+        }
+
+        function updateStaticText() {
+            const t = i18n[currentLang];
+            document.getElementById('ui-subtitle').innerText = t.subtitle;
+            document.getElementById('ui-stat-roles').innerText = t.statRoles;
+            document.getElementById('ui-budget-label').innerText = t.budgetLabel;
+            document.getElementById('ui-positions-label').innerText = t.positionsLabel;
+            document.getElementById('search-input').placeholder = t.searchPlaceholder;
+            document.getElementById('ui-empty-title').innerText = t.emptyTitle;
+            document.getElementById('ui-empty-desc').innerText = t.emptyDesc;
+            
+            document.getElementById('ui-tab-overview').innerText = t.tabOverview;
+            document.getElementById('ui-tab-export').innerText = t.tabExport;
+            document.getElementById('ui-tab-integrate').innerText = t.tabIntegrate;
+            
+            document.getElementById('ui-lbl-dept').innerText = t.lblDept;
+            document.getElementById('ui-lbl-contract').innerText = t.lblContract;
+            document.getElementById('ui-lbl-salary').innerText = t.lblSalary;
+            document.getElementById('ui-lbl-vacancies').innerText = t.lblVacancies;
+            document.getElementById('ui-lbl-purpose').innerText = t.lblPurpose;
+            document.getElementById('ui-lbl-resp').innerText = t.lblResp;
+            document.getElementById('ui-lbl-req').innerText = t.lblReq;
+            document.getElementById('ui-format-label').innerText = t.lblFormat;
+            document.getElementById('ui-btn-copy-code').innerText = t.btnCopyCode;
+            document.getElementById('ui-direct-publish-title').innerText = t.directPublishTitle;
+            document.getElementById('ui-webhook-title').innerText = t.webhookTitle;
+            document.getElementById('ui-webhook-desc').innerText = t.webhookDesc;
+            document.getElementById('ui-btn-copy-json').innerText = t.btnCopyJson;
+            document.getElementById('ui-btn-close').innerText = t.btnClose;
+        }
+
+        function renderDepartmentFilters() {
+            const container = document.getElementById('department-filters');
+            const t = i18n[currentLang];
+
+            const depts = [
+                { key: 'all', label: t.allDepts },
+                { key: 'direccion', label: t.deptDireccion },
+                { key: 'ingenieria', label: t.deptIngenieria },
+                { key: 'obra', label: t.deptObra },
+                { key: 'hse', label: t.deptHse },
+                { key: 'comercial', label: t.deptComercial },
+                { key: 'admin', label: t.deptAdmin }
+            ];
+
+            container.innerHTML = depts.map(d => {
+                const isActive = activeDept === d.key;
+                const activeClasses = isActive 
+                    ? 'bg-gold-500 text-slate-950 font-bold shadow-lg shadow-gold-500/10' 
+                    : 'bg-slate-950 text-slate-400 border border-slate-800 hover:text-slate-200 hover:border-slate-700';
+                return `<button onclick="filterDept('${d.key}')" class="px-4 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition-all ${activeClasses}">${d.label}</button>`;
+            }).join('');
+        }
+
+        function filterDept(deptKey) {
+            activeDept = deptKey;
+            renderDepartmentFilters();
+            renderRoles();
+        }
+
+        function renderRoles() {
+            const grid = document.getElementById('roles-grid');
+            const emptyState = document.getElementById('empty-state');
+            const searchVal = document.getElementById('search-input').value.toLowerCase();
+            const t = i18n[currentLang];
+
+            const filtered = rolesData.filter(role => {
+                const langData = role[currentLang];
+                const matchesDept = activeDept === 'all' || role.dept === activeDept;
+                const matchesSearch = role.id.toLowerCase().includes(searchVal) ||
+                                      langData.title.toLowerCase().includes(searchVal) ||
+                                      langData.purpose.toLowerCase().includes(searchVal);
+                return matchesDept && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = filtered.map(role => {
+                const data = role[currentLang];
+                return `
+                    <div class="bg-navy-900 border border-slate-800 rounded-2xl p-6 hover:border-slate-700 transition-all flex flex-col justify-between group shadow-lg hover:shadow-slate-900/50">
+                        <div class="space-y-4">
+                            <div class="flex items-start justify-between gap-2">
+                                <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-gold-500/10 text-gold-400 border border-gold-500/20 font-semibold">
+                                    ${role.id}
+                                </span>
+                                <span class="text-xs px-2.5 py-0.5 rounded-full bg-slate-950 text-slate-400 border border-slate-800 font-medium">
+                                    ${data.deptName}
+                                </span>
+                            </div>
+                            
+                            <div>
+                                <h3 class="text-lg font-bold text-white group-hover:text-gold-400 transition-colors leading-snug">
+                                    ${data.title}
+                                </h3>
+                                <div class="flex items-center gap-4 mt-2 text-xs text-slate-400">
+                                    <span class="text-emerald-400 font-semibold">$${role.salary.toLocaleString()} USD</span>
+                                    <span>•</span>
+                                    <span>${role.contract}</span>
+                                    <span>•</span>
+                                    <span class="text-gold-400 font-medium">${role.vacancies} ${role.vacancies === 1 ? 'Vacante' : 'Vacantes'}</span>
+                                </div>
+                            </div>
+
+                            <p class="text-xs text-slate-400 line-clamp-3 leading-relaxed">
+                                ${data.purpose}
+                            </p>
+                        </div>
+
+                        <div class="pt-6 mt-6 border-t border-slate-800/80 flex items-center justify-between">
+                            <span class="text-[11px] text-slate-500 font-mono">Bilingual EN/ES</span>
+                            <button onclick="openDrawer('${role.id}')" class="px-4 py-2 bg-slate-950 hover:bg-gold-500 hover:text-slate-950 text-slate-200 text-xs font-semibold rounded-xl border border-slate-800 hover:border-gold-500 transition-all flex items-center gap-2">
+                                <span>${t.viewDetail}</span>
+                                <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openDrawer(roleId) {
+            selectedRole = rolesData.find(r => r.id === roleId);
+            if (!selectedRole) return;
+
+            populateDrawer(selectedRole);
+            document.getElementById('drawer-modal').classList.remove('hidden');
+            switchTab('overview');
+        }
+
+        function closeDrawer() {
+            document.getElementById('drawer-modal').classList.add('hidden');
+        }
+
+        function populateDrawer(role) {
+            const data = role[currentLang];
+            document.getElementById('drawer-code').innerText = role.id;
+            document.getElementById('drawer-title').innerText = data.title;
+            document.getElementById('drawer-dept').innerText = data.deptName;
+            document.getElementById('drawer-contract').innerText = role.contract;
+            document.getElementById('drawer-salary').innerText = `$${role.salary.toLocaleString()} USD`;
+            document.getElementById('drawer-vacancies').innerText = `${role.vacancies} ${role.vacancies === 1 ? 'Posición' : 'Posiciones'}`;
+            document.getElementById('drawer-purpose').innerText = data.purpose;
+
+            // Responsibilities
+            document.getElementById('drawer-responsibilities').innerHTML = data.responsibilities.map(r => `
+                <li class="flex items-start gap-2 bg-navy-900 p-3 rounded-xl border border-slate-800/60">
+                    <i class="fa-solid fa-circle-check text-gold-500 text-xs mt-1"></i>
+                    <span>${r}</span>
+                </li>
+            `).join('');
+
+            // Requirements
+            document.getElementById('drawer-requirements').innerHTML = data.requirements.map(req => `
+                <li class="flex items-start gap-2 bg-navy-900 p-3 rounded-xl border border-slate-800/60">
+                    <i class="fa-solid fa-chevron-right text-slate-500 text-xs mt-1"></i>
+                    <span>${req}</span>
+                </li>
+            `).join('');
+
+            updateExportContent(role);
+            updateJsonPayload(role);
+        }
+
+        function switchTab(tab) {
+            const tabs = ['overview', 'export', 'integrate'];
+            tabs.forEach(t => {
+                const btn = document.getElementById(`tab-btn-${t}`);
+                const content = document.getElementById(`tab-content-${t}`);
+                if (t === tab) {
+                    btn.className = "py-3 text-sm font-medium border-b-2 border-gold-500 text-gold-400 transition-all flex items-center gap-2";
+                    content.classList.remove('hidden');
+                } else {
+                    btn.className = "py-3 text-sm font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition-all flex items-center gap-2";
+                    content.classList.add('hidden');
+                }
+            });
+        }
+
+        function setExportFormat(fmt) {
+            activeExportFormat = fmt;
+            document.getElementById('btn-fmt-md').className = fmt === 'markdown' ? 'px-3 py-1 text-xs rounded-lg border bg-gold-500 text-slate-950 font-bold border-gold-400' : 'px-3 py-1 text-xs rounded-lg border bg-slate-900 text-slate-300 border-slate-700';
+            document.getElementById('btn-fmt-html').className = fmt === 'html' ? 'px-3 py-1 text-xs rounded-lg border bg-gold-500 text-slate-950 font-bold border-gold-400' : 'px-3 py-1 text-xs rounded-lg border bg-slate-900 text-slate-300 border-slate-700';
+            
+            if (selectedRole) updateExportContent(selectedRole);
+        }
+
+        function updateExportContent(role) {
+            const data = role[currentLang];
+            const areaLabel = currentLang === 'es' ? 'Área' : 'Department';
+            const compLabel = currentLang === 'es' ? 'Compensación Anual' : 'Annual Compensation';
+            const purpLabel = currentLang === 'es' ? 'Propósito del Rol' : 'Role Purpose';
+            const respLabel = currentLang === 'es' ? 'Responsabilidades Principales' : 'Key Responsibilities';
+            const reqLabel = currentLang === 'es' ? 'Requisitos' : 'Requirements';
+
+            let result = '';
+
+            if (activeExportFormat === 'markdown') {
+                result = `# ${data.title}\n\n` +
+                    `**ID:** ${role.id} | **${areaLabel}:** ${data.deptName}\n` +
+                    `**${compLabel}:** $${role.salary.toLocaleString()} USD | **Contract:** ${role.contract}\n\n` +
+                    `### ${purpLabel}\n${data.purpose}\n\n` +
+                    `### ${respLabel}\n` + data.responsibilities.map(r => `- ${r}`).join('\n') + `\n\n` +
+                    `### ${reqLabel}\n` + data.requirements.map(req => `- ${req}`).join('\n');
+            } else {
+                result = `<div class="job-posting">\n` +
+                    `  <h1>${data.title}</h1>\n` +
+                    `  <p><strong>${areaLabel}:</strong> ${data.deptName} | <strong>Salary:</strong> $${role.salary.toLocaleString()} USD</p>\n` +
+                    `  <h2>${purpLabel}</h2>\n` +
+                    `  <p>${data.purpose}</p>\n` +
+                    `  <h2>${respLabel}</h2>\n` +
+                    `  <ul>\n` + data.responsibilities.map(r => `    <li>${r}</li>`).join('\n') + `\n  </ul>\n` +
+                    `  <h2>${reqLabel}</h2>\n` +
+                    `  <ul>\n` + data.requirements.map(req => `    <li>${req}</li>`).join('\n') + `\n  </ul>\n` +
+                    `</div>`;
+            }
+
+            document.getElementById('export-textarea').value = result;
+        }
+
+        function updateJsonPayload(role) {
+            const data = role[currentLang];
+            const payload = {
+                job_id: role.id,
+                title: data.title,
+                company: "SHIMA Special Investments",
+                company_brand: "Construcción e Ingeniería",
+                department: data.deptName,
+                employment_type: role.contract,
+                currency: "USD",
+                annual_base_salary: role.salary,
+                vacancies: role.vacancies,
+                language: currentLang,
+                summary: data.purpose,
+                responsibilities: data.responsibilities,
+                requirements: data.requirements,
+                application_email: "recruiting@shima-investments.com", // TODO SHIMA: confirma el email real de reclutamiento
+                company_website: "https://www.shima-investments.com", // TODO SHIMA: confirma la web oficial
+                metadata: {
+                    portal_published_at: new Date().toISOString(),
+                    status: "ACTIVE",
+                    project: "Cartera de Proyectos de Construcción e Ingeniería",
+                    ats_targets: ["linkedin_jobs", "efinancialcareers", "indeed_enterprise", "greenhouse", "workday", "lever"]
+                }
+            };
+            document.getElementById('json-textarea').value = JSON.stringify(payload, null, 2);
+        }
+
+        function copyToClipboard(elementId) {
+            const text = document.getElementById(elementId).value;
+            const tempElement = document.createElement("textarea");
+            tempElement.value = text;
+            document.body.appendChild(tempElement);
+            tempElement.select();
+            document.execCommand("copy");
+            document.body.removeChild(tempElement);
+
+            showToast(i18n[currentLang].copiedToast);
+        }
+
+        function publishToPortal(portalName) {
+            // Map portal to actual recruiter URL (SHIMA Special Investments must be registered as employer on each)
+            const portalUrls = {
+                linkedin:    'https://www.linkedin.com/jobs/new/',
+                efinancial:  'https://recruiter.efinancialcareers.com/',
+                indeed:      'https://employers.indeed.com/hire'
+            };
+            const url = portalUrls[portalName];
+            if (!url) return;
+            // Copy JSON payload to clipboard first, then open portal in new tab
+            try {
+                const jsonText = document.getElementById('json-textarea').value;
+                navigator.clipboard.writeText(jsonText).then(() => {
+                    const copiedMsg = i18n[currentLang].copiedToast;
+                    showToast(copiedMsg + ' · ' + i18n[currentLang].publishedToast + portalName.toUpperCase());
+                }).catch(() => {
+                    showToast(i18n[currentLang].publishedToast + portalName.toUpperCase());
+                });
+            } catch(e) {}
+            // Open recruiter portal in new tab
+            window.open(url, '_blank', 'noopener,noreferrer');
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast-notice');
+            document.getElementById('toast-message').innerText = message;
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+
+        // =====================================================
+        // CREATE / EDIT / DELETE CUSTOM VACANCIES
+        // =====================================================
+
+        function openCreateModal(roleId) {
+            editingRoleId = roleId || null;
+            const t = i18n[currentLang].createModal;
+            const isEdit = !!roleId;
+            const role = isEdit ? rolesData.find(r => r.id === roleId) : null;
+
+            // Build modal HTML
+            const modal = document.getElementById('create-modal');
+            const deptOptions = ['direccion','ingenieria','obra','hse','comercial','admin']
+                .map(d => `<option value="${d}" ${role && role.dept === d ? 'selected' : ''}>${i18n[currentLang]['dept'+d.charAt(0).toUpperCase()+d.slice(1)]}</option>`).join('');
+            const contractOptions = ['Indefinido','Obra / Proyecto','Subcontrata']
+                .map(c => `<option value="${c}" ${role && role.contract === c ? 'selected' : ''}>${c}</option>`).join('');
+
+            const defaultCode = isEdit ? role.id : generateNextRoleId();
+            const respEs = isEdit ? role.es.responsibilities.join('\n') : '';
+            const respEn = isEdit ? role.en.responsibilities.join('\n') : '';
+            const reqEs = isEdit ? role.es.requirements.join('\n') : '';
+            const reqEn = isEdit ? role.en.requirements.join('\n') : '';
+
+            document.getElementById('create-modal-title').innerText = isEdit ? t.titleEdit : t.title;
+            document.getElementById('create-modal-body').innerHTML = `
+                <div class="space-y-5">
+                    <!-- Section: Basic Info -->
+                    <div>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-gold-500 mb-3 pb-2 border-b border-slate-700">${t.sectionBasic}</h4>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1">${t.code}</label>
+                                <input id="cm-code" type="text" value="${defaultCode}" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-white text-sm font-mono focus:outline-none focus:border-gold-500">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1">${t.dept}</label>
+                                <select id="cm-dept" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-white text-sm focus:outline-none focus:border-gold-500">${deptOptions}</select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1">${t.titleEs}</label>
+                                <input id="cm-title-es" type="text" value="${role ? role.es.title : ''}" placeholder="Jefe de Obra / Ingeniero Civil / Topógrafo..." class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-white text-sm focus:outline-none focus:border-gold-500">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1">${t.titleEn}</label>
+                                <input id="cm-title-en" type="text" value="${role ? role.en.title : ''}" placeholder="Site Manager / Civil Engineer / Surveyor..." class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-white text-sm focus:outline-none focus:border-gold-500">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1">${t.salary}</label>
+                                <input id="cm-salary" type="number" min="30000" step="5000" value="${role ? role.salary : 90000}" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-white text-sm focus:outline-none focus:border-gold-500">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1">${t.vacancies}</label>
+                                <input id="cm-vacancies" type="number" min="1" max="50" value="${role ? role.vacancies : 1}" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-white text-sm focus:outline-none focus:border-gold-500">
+                            </div>
+                            <div class="col-span-2">
+                                <label class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1">${t.contract}</label>
+                                <select id="cm-contract" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-white text-sm focus:outline-none focus:border-gold-500">${contractOptions}</select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section: Description -->
+                    <div>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-gold-500 mb-3 pb-2 border-b border-slate-700">${t.sectionDesc}</h4>
+                        <div class="space-y-3">
+                            <div>
+                                <label class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1">${t.purposeEs}</label>
+                                <textarea id="cm-purpose-es" rows="3" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-white text-sm focus:outline-none focus:border-gold-500 resize-y">${role ? role.es.purpose : ''}</textarea>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1">${t.purposeEn}</label>
+                                <textarea id="cm-purpose-en" rows="3" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-white text-sm focus:outline-none focus:border-gold-500 resize-y">${role ? role.en.purpose : ''}</textarea>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1">${t.respEs}</label>
+                                    <textarea id="cm-resp-es" rows="4" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-white text-xs focus:outline-none focus:border-gold-500 resize-y font-mono">${respEs}</textarea>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1">${t.respEn}</label>
+                                    <textarea id="cm-resp-en" rows="4" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-white text-xs focus:outline-none focus:border-gold-500 resize-y font-mono">${respEn}</textarea>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1">${t.reqEs}</label>
+                                    <textarea id="cm-req-es" rows="4" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-white text-xs focus:outline-none focus:border-gold-500 resize-y font-mono">${reqEs}</textarea>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1">${t.reqEn}</label>
+                                    <textarea id="cm-req-en" rows="4" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-white text-xs focus:outline-none focus:border-gold-500 resize-y font-mono">${reqEn}</textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section: Knockout Questions -->
+                    <div>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-gold-500 mb-3 pb-2 border-b border-slate-700">${t.sectionKnockout}</h4>
+                        <div class="space-y-2">
+                            ${[1,2,3,4,5].map(i => `
+                                <div>
+                                    <label class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1">${t['q'+i]}</label>
+                                    <input id="cm-q${i}" type="text" value="${role && role['q'+i] ? role['q'+i] : ''}" placeholder="${i18n[currentLang].searchPlaceholder}" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-white text-xs focus:outline-none focus:border-gold-500">
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Show delete button only on edit mode
+            document.getElementById('create-modal-delete').style.display = isEdit ? 'inline-flex' : 'none';
+
+            modal.classList.remove('hidden');
+            setTimeout(() => modal.classList.remove('opacity-0'), 50);
+        }
+
+        function closeCreateModal() {
+            const modal = document.getElementById('create-modal');
+            modal.classList.add('opacity-0');
+            setTimeout(() => modal.classList.add('hidden'), 300);
+            editingRoleId = null;
+        }
+
+        function saveVacancyFromForm() {
+            const t = i18n[currentLang].createModal;
+            // Collect form values
+            const code = document.getElementById('cm-code').value.trim().toUpperCase() || generateNextRoleId();
+            const dept = document.getElementById('cm-dept').value;
+            const titleEs = document.getElementById('cm-title-es').value.trim();
+            const titleEn = document.getElementById('cm-title-en').value.trim();
+            const salary = parseInt(document.getElementById('cm-salary').value) || 50000;
+            const vacancies = parseInt(document.getElementById('cm-vacancies').value) || 1;
+            const contract = document.getElementById('cm-contract').value;
+            const purposeEs = document.getElementById('cm-purpose-es').value.trim();
+            const purposeEn = document.getElementById('cm-purpose-en').value.trim();
+            const respEs = document.getElementById('cm-resp-es').value.split('\n').filter(s => s.trim());
+            const respEn = document.getElementById('cm-resp-en').value.split('\n').filter(s => s.trim());
+            const reqEs = document.getElementById('cm-req-es').value.split('\n').filter(s => s.trim());
+            const reqEn = document.getElementById('cm-req-en').value.split('\n').filter(s => s.trim());
+            const q1 = document.getElementById('cm-q1').value.trim();
+            const q2 = document.getElementById('cm-q2').value.trim();
+            const q3 = document.getElementById('cm-q3').value.trim();
+            const q4 = document.getElementById('cm-q4').value.trim();
+            const q5 = document.getElementById('cm-q5').value.trim();
+
+            // Validate required fields
+            if (!titleEs || !titleEn || !purposeEs || !purposeEn) {
+                showToast(t.errorRequired);
+                return;
+            }
+
+            const deptNameMap = {
+                direccion: i18n[currentLang].deptDireccion,
+                ingenieria: i18n[currentLang].deptIngenieria,
+                obra: i18n[currentLang].deptObra,
+                hse: i18n[currentLang].deptHse,
+                comercial: i18n[currentLang].deptComercial,
+                admin: i18n[currentLang].deptAdmin
+            };
+
+            const newRole = {
+                id: code,
+                dept,
+                salary,
+                contract,
+                vacancies,
+                custom: true,
+                q1, q2, q3, q4, q5,
+                es: { title: titleEs, deptName: deptNameMap[dept], purpose: purposeEs, responsibilities: respEs, requirements: reqEs },
+                en: { title: titleEn || titleEs, deptName: i18n.en['dept'+dept.charAt(0).toUpperCase()+dept.slice(1)] || dept, purpose: purposeEn || purposeEs, responsibilities: respEn.length ? respEn : respEs, requirements: reqEn.length ? reqEn : reqEs }
+            };
+
+            // Save to localStorage (custom roles only)
+            let customRoles = loadCustomRoles();
+            if (editingRoleId) {
+                // Update existing
+                const isDefault = !defaultRolesData.find(r => r.id === editingRoleId) === false;
+                if (defaultRolesData.find(r => r.id === editingRoleId)) {
+                    // Editing a default role: add as override in custom (same id replaces in merge)
+                    customRoles = customRoles.filter(r => r.id !== editingRoleId);
+                    customRoles.push(newRole);
+                } else {
+                    customRoles = customRoles.map(r => r.id === editingRoleId ? newRole : r);
+                }
+                showToast(t.savedToast + ' · ' + code);
+            } else {
+                // New role
+                customRoles.push(newRole);
+                showToast(t.savedToast + ' · ' + code);
+            }
+            saveCustomRoles(customRoles);
+            mergeRoles();
+            renderDepartmentFilters();
+            renderRoles();
+            closeCreateModal();
+        }
+
+        function deleteVacancy(roleId) {
+            const t = i18n[currentLang].createModal;
+            // Only delete from custom roles (not defaults)
+            let customRoles = loadCustomRoles();
+            const existed = customRoles.find(r => r.id === roleId);
+            if (!existed) {
+                // It's a default role — can't delete, but if there's an override, remove the override
+                showToast('Default role cannot be deleted');
+                return;
+            }
+            customRoles = customRoles.filter(r => r.id !== roleId);
+            saveCustomRoles(customRoles);
+            mergeRoles();
+            renderRoles();
+            closeCreateModal();
+            closeDrawer();
+            showToast(t.deletedToast + ' · ' + roleId);
+        }
+
+        // =====================================================
+        // STAFF ACCESS CONTROL — protect vacancy management
+        // =====================================================
+
+        const STAFF_PASSCODE = 'SHIMA-HR-2026'; // Cambia este código antes de publicar la web
+
+        function staffLogin() {
+            // Check if already authenticated
+            if (document.body.classList.contains('staff-auth')) {
+                // Already logged in → logout
+                staffLogout();
+                return;
+            }
+            // Prompt for passcode
+            const input = prompt('🔑 Acceso Personal SHIMA\nIntroduzca el código de acceso:');
+            if (input === null) return; // User cancelled
+            if (input.trim().toUpperCase() === STAFF_PASSCODE) {
+                document.body.classList.add('staff-auth');
+                sessionStorage.setItem('staffAuth', 'true');
+                updateStaffButton(true);
+                updateTotals(); // Mostrar presupuesto anual y vacantes totales ahora que hay sesión staff
+                showToast(currentLang === 'es' ? '✓ Acceso staff concedido' : '✓ Staff access granted');
+            } else {
+                showToast(currentLang === 'es' ? '✗ Código incorrecto' : '✗ Incorrect code');
+            }
+        }
+
+        function staffLogout() {
+            document.body.classList.remove('staff-auth');
+            sessionStorage.removeItem('staffAuth');
+            updateStaffButton(false);
+            updateTotals(); // Ocultar y borrar presupuesto anual y vacantes totales al cerrar sesión
+            // Close any open modals
+            closeCreateModal();
+            closeDrawer();
+            showToast(currentLang === 'es' ? 'Sesión staff cerrada' : 'Staff session closed');
+        }
+
+        function updateStaffButton(authenticated) {
+            const btn = document.getElementById('staff-login-btn');
+            if (!btn) return;
+            if (authenticated) {
+                btn.innerHTML = '<i class="fa-solid fa-lock-open"></i> Staff ✓';
+                btn.title = currentLang === 'es' ? 'Cerrar sesión staff' : 'Close staff session';
+            } else {
+                btn.innerHTML = '<i class="fa-solid fa-lock"></i> Staff';
+                btn.title = currentLang === 'es' ? 'Acceso personal SHIMA' : 'SHIMA staff access';
+            }
+        }
+
+        // Check session storage on page load (persist during browser session)
+        function checkStaffSession() {
+            if (sessionStorage.getItem('staffAuth') === 'true') {
+                document.body.classList.add('staff-auth');
+                updateStaffButton(true);
+                updateTotals(); // Restaurar los valores confidenciales al reabrir la página con sesión staff activa
+            }
+        }
+
+        // =====================================================
+        // CLOUD SYNC: Export custom vacancies to GitHub
+        // =====================================================
+
+        function exportToCloud() {
+            const customRoles = loadCustomRolesLocal();
+            const jsonStr = JSON.stringify(customRoles, null, 2);
+
+            // Copy JSON to clipboard
+            navigator.clipboard.writeText(jsonStr).then(() => {
+                const msg = currentLang === 'es'
+                    ? `JSON copiado (${customRoles.length} vacantes). Pégalo en GitHub editor.`
+                    : `JSON copied (${customRoles.length} vacancies). Paste it in GitHub editor.`;
+                showToast(msg);
+            }).catch(() => {
+                // Fallback: create temp textarea + select
+                const ta = document.createElement('textarea');
+                ta.value = jsonStr;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                showToast(`JSON copied (${customRoles.length} vacancies)`);
+            });
+
+            // Open GitHub editor in new tab after 1s (let user see the toast)
+            setTimeout(() => {
+                // Try edit URL first (if file exists). GitHub will redirect to "create" if 404.
+                window.open(GITHUB_EDIT_URL, '_blank', 'noopener,noreferrer');
+            }, 1000);
+        }
+    </script>
+
+    <!-- CREATE / EDIT VACANCY MODAL -->
+    <div id="create-modal" class="fixed inset-0 z-[60] overflow-hidden hidden opacity-0 transition-opacity duration-300" role="dialog" aria-modal="true">
+        <div class="absolute inset-0 bg-slate-950/90 backdrop-blur-md" onclick="closeCreateModal()"></div>
+        <div class="fixed inset-y-0 right-0 pl-10 max-w-full flex">
+            <div class="w-screen max-w-2xl bg-navy-900 border-l border-gold-500/30 shadow-2xl flex flex-col">
+                <!-- Header -->
+                <div class="px-6 py-5 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                            <i class="fa-solid fa-user-plus"></i>
+                        </div>
+                        <h2 id="create-modal-title" class="text-lg font-bold text-white">Crear Nueva Vacante</h2>
+                    </div>
+                    <button onclick="closeCreateModal()" class="p-2 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition">
+                        <i class="fa-solid fa-xmark text-xl"></i>
+                    </button>
+                </div>
+                <!-- Body (scrollable) -->
+                <div id="create-modal-body" class="flex-1 overflow-y-auto p-6 bg-slate-950/40 custom-scrollbar"></div>
+                <!-- Footer -->
+                <div class="px-6 py-4 bg-slate-950 border-t border-slate-800 flex justify-between items-center">
+                    <button id="create-modal-delete" onclick="deleteVacancy(editingRoleId)" class="px-4 py-2 bg-burgundy-900/40 hover:bg-burgundy-900/60 text-red-300 border border-red-700/40 text-xs font-semibold rounded-xl transition flex items-center gap-2" style="display:none">
+                        <i class="fa-solid fa-trash"></i> <span class="es-text inline">Eliminar</span><span class="en-text inline">Delete</span>
+                    </button>
+                    <div class="flex gap-2 ml-auto">
+                        <button onclick="closeCreateModal()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-xl transition">
+                            <span class="es-text inline">Cancelar</span><span class="en-text inline">Cancel</span>
+                        </button>
+                        <button onclick="saveVacancyFromForm()" class="px-5 py-2 bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white text-xs font-bold uppercase tracking-wider rounded-xl transition shadow-lg shadow-emerald-500/20 flex items-center gap-2">
+                            <i class="fa-solid fa-floppy-disk"></i> <span class="es-text inline">Guardar Vacante</span><span class="en-text inline">Save Vacancy</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Drawer Edit Button (injected dynamically into drawer footer) -->
+    <style>
+        #drawer-edit-btn { display: none; }
+        body.has-custom-selected #drawer-edit-btn { display: inline-flex; }
+    </style>
+</body>
+</html>
